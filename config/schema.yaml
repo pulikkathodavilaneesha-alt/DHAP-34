@@ -1,0 +1,7 @@
+dataset: customer_care_emails
+primary_key: []
+
+columns:
+  - name: column_name
+    type: string
+    nullable: true

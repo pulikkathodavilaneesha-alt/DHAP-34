@@ -1,0 +1,8 @@
+dataset_name: customer_care_emails
+source: Hugging Face
+source_dataset: rtweera/customer_care_emails
+source_file: data/customer_care_emails.csv
+owner: Data Engineering Intern
+status: done
+target_database: PostgreSQL
+target_table: customer_care_emails
