@@ -84,7 +84,7 @@ def load_data(ti):
 
             cursor.execute(
                 f"""
-                CREATE TABLE IF NOT EXISTS customer_emails (
+                CREATE TABLE IF NOT EXISTS customer_care_emails (
                     id BIGSERIAL PRIMARY KEY,
                     {column_sql}
                 )
@@ -92,7 +92,7 @@ def load_data(ti):
             )
 
             cursor.execute(
-                "TRUNCATE TABLE customer_emails RESTART IDENTITY"
+                "TRUNCATE TABLE customer_care_emails RESTART IDENTITY"
             )
 
             placeholders = ", ".join(
@@ -100,7 +100,7 @@ def load_data(ti):
             )
 
             insert_sql = f"""
-                INSERT INTO customer_emails
+                INSERT INTO customer_care_emails
                 ({", ".join(f'"{c}"' for c in columns)})
                 VALUES ({placeholders})
             """
