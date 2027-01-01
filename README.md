@@ -1,252 +1,295 @@
-# DHAP-34: Customer Care Emails ETL Pipeline
+# DHAP-34: Local CSV to PostgreSQL Using Dockerized Apache Airflow
 
 ## 1. Project Overview
 
-This project implements an automated ETL (Extract, Transform, Load) pipeline for customer care email data using Apache Airflow, Docker, and PostgreSQL.
+This project implements an automated ETL (Extract, Transform, Load) pipeline that loads customer-care email data from a local CSV file into a PostgreSQL database using Apache Airflow and Docker.
 
-The pipeline extracts customer care email records from a local CSV file, performs data transformation, and loads the processed records into a PostgreSQL database.
+The pipeline is orchestrated through an Apache Airflow DAG, which manages the execution of the data-loading workflow.
 
-The project is designed to provide a reproducible, containerized data pipeline with configurable dataset metadata, schema definitions, and database table definitions.
+Docker Compose is used to run and manage the Airflow and PostgreSQL services in a containerized environment.
 
-## 2. Project Architecture
+## 2. Project Objectives
 
-### Data Flow
+- Load customer-care email data from a local CSV file into PostgreSQL.
+- Automate the data-loading process using Apache Airflow.
+- Use Docker Compose to manage the required services.
+- Define the dataset metadata and schema using YAML configuration files.
+- Create the PostgreSQL destination table using SQL DDL.
+- Verify the loaded data and database structure.
+- Test repeated pipeline execution to check for unintended duplicate records.
 
-Hugging Face Dataset → Local CSV → Apache Airflow → Extract → Transform → Load → PostgreSQL
+## 3. Dataset Information
 
-### Main Components
+**Dataset:** Customer Care Emails
 
-- **Source:** Customer Care Emails dataset from Hugging Face.
-- **Storage:** Local CSV file.
-- **Orchestration:** Apache Airflow.
-- **Containerization:** Docker Compose.
-- **Destination:** PostgreSQL database.
+**Source:** Hugging Face
 
-## 3. Technologies Used
+**Source dataset:** `rtweera/customer_care_emails`
 
-- Python 3.11
-- Apache Airflow 2.10.5
-- PostgreSQL 16
-- Docker and Docker Compose
-- pandas
-- psycopg2
-- Hugging Face Datasets
-- YAML configuration
+**Source file:** `data/customer_care_emails.csv`
 
-## 4. Dataset Information
+**Number of records:** 2,259
 
-**Dataset:** [Customer Care Emails Dataset](https://huggingface.co/datasets/rtweera/customer_care_emails)
+**Number of source columns:** 13
 
-- Total records: 2,259
-- Source columns: 13
-- Source file: `data/customer_care_emails.csv`
-- Dataset format: CSV
+**Destination database:** `customer_support`
 
-The dataset contains customer support email information, including subject, sender, receiver, timestamp, message body, email classification, status, criticality, and customer satisfaction.
+**Destination table:** `customer_care_emails`
 
-## 5. ETL Workflow
+The dataset contains customer-care email information, including:
 
-The Airflow DAG is named `customer_care_etl`.
+- Subject
+- Sender
+- Receiver
+- Timestamp
+- Message body
+- Thread ID
+- Email types
+- Email status
+- Email criticality
+- Product types
+- Agent effectivity
+- Agent efficiency
+- Customer satisfaction
 
-It consists of three main tasks:
+## 4. Technology Stack
 
-### 5.1 Extract
+| Technology | Purpose |
+|---|---|
+| Python | Pipeline implementation |
+| Apache Airflow 2.10.5 | Workflow orchestration |
+| PostgreSQL 16 | Destination database |
+| Docker | Containerization |
+| Docker Compose | Service management |
+| SQL | Database table creation and verification |
+| YAML | Dataset metadata and schema configuration |
+| Git and GitHub | Version control |
 
-- Reads the customer care email CSV file from the local data directory.
-- Loads the source records for further processing.
-
-### 5.2 Transform
-
-- Cleans unnecessary whitespace.
-- Handles empty values.
-- Converts customer satisfaction values into numeric format.
-- Prepares the records for PostgreSQL insertion.
-
-### 5.3 Load
-
-- Connects to the destination PostgreSQL database.
-- Creates the destination table when required.
-- Inserts the transformed records into PostgreSQL.
-
-## 6. Database Configuration
-
-**Target database:** `customer_support`
-
-**Target table:** `customer_care_emails`
-
-The destination table contains 13 dataset columns and an additional auto-generated primary key named `id`.
-
-The table definition is maintained in:
-
-`config/ddl.sql`
-
-The PostgreSQL destination service is configured through Docker Compose.
-
-## 7. Configuration Files
-
-The project uses YAML files to maintain dataset and schema configuration.
-
-### `config/manifest.yaml`
-
-Contains dataset metadata and source information.
-
-### `config/schema.yaml`
-
-Defines the dataset name, primary key configuration, column names, data types, and nullability.
-
-### `config/ddl.sql`
-
-Contains the SQL statement used to create the destination PostgreSQL table.
-
-## 8. Project Structure
+## 5. Project Structure
 
 ```text
 DHAP-34/
+│
 ├── config/
-│   ├── ddl.sql
 │   ├── manifest.yaml
-│   └── schema.yaml
+│   ├── schema.yaml
+│   └── ddl.sql
+│
 ├── dags/
 │   └── customer_care_etl.py
+│
 ├── data/
 │   └── customer_care_emails.csv
+│
 ├── scripts/
-│   └── download_dataset.py
-├── docs/
-├── logs/
-├── plugins/
+│
+├── .env.example
+├── .gitignore
 ├── Dockerfile
 ├── docker-compose.yaml
 ├── requirements.txt
-├── .env
-├── .gitignore
 └── README.md
 ```
 
-## 9. Setup Instructions
+## 6. Configuration Files
+
+### manifest.yaml
+
+Contains dataset metadata, source information, source file location, and destination database details.
+
+### schema.yaml
+
+Defines the dataset columns, data types, and nullability.
+
+### ddl.sql
+
+Contains the SQL statement for creating the destination PostgreSQL table.
+
+The destination table includes an automatically generated `id` column as its primary key, in addition to the 13 source columns.
+
+## 7. Docker Environment
+
+The project uses Docker Compose to manage the following services:
+
+| Service | Purpose |
+|---|---|
+| airflow-webserver | Provides the Airflow web interface |
+| airflow-scheduler | Schedules and executes DAG tasks |
+| airflow-triggerer | Manages deferred Airflow tasks |
+| postgres | Airflow metadata database |
+| target_postgres | Destination PostgreSQL database |
+
+### Access Information
+
+- Airflow UI: http://localhost:8080
+- PostgreSQL destination host port: 5433
+- Airflow metadata PostgreSQL host port: 5432
+
+## 8. Setup and Execution
 
 ### Prerequisites
 
-- Python 3.11
 - Docker Desktop
 - Docker Compose
 - Git
+- Visual Studio Code (recommended)
 
-### Step 1: Clone the Repository
+### Step 1: Clone the repository
 
 ```bash
-git clone <repository-url>
-cd DHAP-34
+git clone https://github.com/pulikkathodavilaneesha-alt/airflow-dag-configs.git
+cd airflow-dag-configs
 ```
 
-### Step 2: Configure Environment Variables
+Navigate to the directory containing the DHAP-34 project files if they are stored in a subdirectory.
 
-Create a `.env` file in the project root and configure the required Airflow and PostgreSQL environment variables.
+### Step 2: Configure environment variables
 
-Do not commit the `.env` file or expose database credentials.
+Create the local `.env` file using `.env.example` as a reference.
 
-### Step 3: Start Docker Services
+Provide the required database and Airflow configuration values locally.
+
+Do not commit the `.env` file or expose credentials in the repository.
+
+### Step 3: Start Docker services
 
 ```bash
 docker compose up -d
 ```
 
-### Step 4: Verify Services
+### Step 4: Check the services
 
 ```bash
 docker compose ps
 ```
 
-### Step 5: Open Apache Airflow
+### Step 5: Verify Airflow
 
-Access the Airflow web interface:
+```bash
+docker compose exec airflow-scheduler python -c "import airflow; print(airflow.__version__)"
+```
+
+Expected version:
 
 ```text
-http://localhost:8080
+2.10.5
 ```
 
-Locate the `customer_care_etl` DAG and trigger a run.
-
-### Step 6: Verify PostgreSQL Records
-
-Connect to the destination PostgreSQL container:
+### Step 6: Check registered DAGs
 
 ```bash
-docker compose exec target_postgres sh
+docker compose exec airflow-scheduler airflow dags list
 ```
 
-Then execute:
+The following DAG should be available:
 
-```bash
-psql -U <POSTGRES_USER> -d <POSTGRES_DB>
+```text
+customer_care_etl
 ```
 
-Verify the records:
-
-```sql
-SELECT COUNT(*) FROM customer_care_emails;
-```
-
-View sample records:
-
-```sql
-SELECT * FROM customer_care_emails LIMIT 10;
-```
-
-Replace the placeholders with the values configured in your `.env` file.
-
-## 10. Validation and Testing
-
-The pipeline has been executed and its database output verified.
-
-Verified results:
-
-- Airflow services running through Docker Compose.
-- DAG discovered by Airflow.
-- DAG tasks executed successfully.
-- Extract, transform, and load workflow completed successfully.
-- PostgreSQL destination table populated.
-- Total records verified: 2,259.
-- Duplicate ID check returned no duplicate records.
-- Repeated successful DAG executions did not increase the destination record count.
-
-## 11. Security
-
-- Database credentials are maintained in a local `.env` file.
-- The `.env` file is excluded from Git.
-- Credentials should never be committed to the repository.
-- Local backup and temporary files should not be included in the final repository.
-
-## 12. Troubleshooting
-
-### Check Docker Containers
-
-```bash
-docker compose ps
-```
-
-### Check Airflow DAG Import Errors
+### Step 7: Check DAG import errors
 
 ```bash
 docker compose exec airflow-scheduler airflow dags list-import-errors
 ```
 
-### View Airflow Logs
+Expected result:
 
-```bash
-docker compose logs airflow-scheduler
+```text
+No data found.
 ```
 
-### Restart Services
+### Step 8: Execute the pipeline
 
-```bash
-docker compose restart
+Open the Airflow interface:
+
+http://localhost:8080
+
+Locate `customer_care_etl` and trigger a DAG run.
+
+Monitor the execution through the Graph view and task logs.
+
+## 9. PostgreSQL Data Verification
+
+The destination database is `customer_support`, and the destination table is `customer_care_emails`.
+
+### Check the total number of records
+
+```powershell
+"SELECT COUNT(*) FROM customer_care_emails;" | docker compose exec -T target_postgres sh -c 'psql -U $POSTGRES_USER -d $POSTGRES_DB'
 ```
 
-## 13. Demo
+Expected result:
 
-Demo video: [Add demo video link]
+```text
+2259
+```
 
-## 14. Author
+### Retrieve sample records
 
-Aneesha Pulikkathodavil
+```powershell
+"SELECT * FROM customer_care_emails LIMIT 10;" | docker compose exec -T target_postgres sh -c 'psql -U $POSTGRES_USER -d $POSTGRES_DB'
+```
+
+### Verify table structure
+
+```powershell
+"\d customer_care_emails" | docker compose exec -T target_postgres sh -c 'psql -U $POSTGRES_USER -d $POSTGRES_DB'
+```
+
+## 10. Pipeline Verification
+
+The following checks are included in the project verification process:
+
+- Airflow services and DAG registration.
+- DAG import-error verification.
+- Successful execution of the ETL workflow.
+- PostgreSQL destination record-count verification.
+- Sample-record inspection.
+- Destination table structure verification.
+- Duplicate ID checking.
+- Repeated pipeline execution to verify idempotency.
+
+The expected destination record count is 2,259, matching the source dataset.
+
+## 11. Idempotency Testing
+
+Idempotency testing checks whether repeated execution of the pipeline introduces unintended duplicate records.
+
+The pipeline is executed more than once, and the PostgreSQL record count is checked after each execution.
+
+The expected result is that the destination table continues to contain 2,259 records after a successful repeat execution.
+
+## 12. Security and Environment Management
+
+- Database credentials are maintained in the local environment configuration.
+- The `.env` file is excluded from Git tracking.
+- `.env.example` contains configuration placeholders rather than actual credentials.
+- Sensitive information should not be included in the source code or GitHub repository.
+
+## 13. Demo Video
+
+A project demonstration video is prepared to explain and demonstrate:
+
+1. Project overview and objectives.
+2. GitHub repository and project structure.
+3. Dataset and configuration files.
+4. Docker services.
+5. Airflow DAG implementation.
+6. DAG execution through the Airflow interface.
+7. PostgreSQL data verification.
+8. Idempotency testing.
+
+**Demo video:** https://www.loom.com/share/a134c207e2604e2588809a98622d506b
+
+## 14. Conclusion
+
+This project demonstrates the implementation of an automated ETL pipeline using a local CSV dataset, Dockerized Apache Airflow, and PostgreSQL.
+
+It provides practical experience with workflow orchestration, containerization, database operations, SQL, configuration management, and data pipeline verification.
+
+The project demonstrates how Apache Airflow can be used to coordinate and monitor a data-loading workflow in a containerized environment.
+
+## 15. Repository
+
+**GitHub:** https://github.com/pulikkathodavilaneesha-alt/airflow-dag-configs
